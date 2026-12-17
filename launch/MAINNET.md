@@ -56,21 +56,19 @@ Check these again on launch day: run `getIdentity` against both endpoints.
 | Item | SOL |
 | --- | --- |
 | Programs: registry, Ludo Freeflow, save fund | about 0.245 |
-| Program: Market Ludo | about 0.131 |
 | Programs: SMARAN PLAY (relics) and SmaranWorld | about 0.331 |
 | `setup.js`, Smaran and Ludo: 4 registry groups (140 places), 8 Ludo tables, the leaderboard with its 0.3 save reserve, the home payer | about 0.59 |
 | `setup.js --steps 2`: 8 more registry groups, 420 places in all | about 0.44 |
-| `setup.js`, Market Ludo: 4 player groups (0.1 save reserve each) and the race board | about 0.56 |
 | `setup.js`, SMARAN PLAY: registry and 8 shards (0.025 reserve each), the home payer, odds frozen | about 0.48 |
 | `setup.js`, SmaranWorld: 12 accounts (no saves, no reserve) | about 0.17 |
-| Ads: program, and an ads account (0.025 save reserve) each for SmaranWorld, Market Ludo and Ludo Freeflow | about 0.17 |
+| Ads: program, and an ads account (0.025 save reserve) each for SmaranWorld and Ludo Freeflow | about 0.15 |
 | A start for the save fund | 0.15 |
-| **Total, everything, 420 places** | **about 3.3, buy 3.5** |
+| **Total, everything, 420 places** | **about 2.6, send 2.9** |
 
 The extra in "buy" covers fees and the upload buffer: deploying needs about twice a program's rent for a moment, and
 that SOL comes back when the deploy finishes. Rent is set by the network and can change: `setup.js --dry-run` reads
-today's. On mainnet and its rehearsal, SMARAN PLAY runs on the public rollup next to Market Ludo (not the private
-rollup it uses on Devnet), so a claim reads the race result directly and every cost above is known.
+today's. On mainnet and its rehearsal, SMARAN PLAY runs on the public rollup (not the private
+rollup it uses on Devnet), so every cost above is known. Market Ludo is shown from devnet only.
 
 ## Ads owner (before building for mainnet)
 

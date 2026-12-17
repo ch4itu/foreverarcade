@@ -7,14 +7,13 @@ running after their maker is gone.
 
 | App | Address |
 | --- | --- |
-| Market Ludo | `/market-ludo/` |
-| Ludo Freeflow | `/ludo-freeflow/` |
-| SmaranWorld | `/smaranworld/` |
+| Ludo Freeflow (win an online match, claim a relic) | `/ludo-freeflow/` |
+| SmaranWorld (a village for each first relic) | `/smaranworld/` |
 | A player's page | `/user/<name>` |
 | Account | `/login/` |
 | Network settings (for developers) | `/network/` |
 
-The pages talk only to Solana mainnet and MagicBlock's public rollup (Market Ludo also to CoinGecko for prices). No
+The pages talk only to Solana mainnet and MagicBlock's public rollup No
 server of ours. Online social games: no stakes, no deposits, no cash prizes.
 
 - Build an app: [docs/BUILD_AN_APP.md](docs/BUILD_AN_APP.md) · with an AI: [docs/AI_PROMPTS_GUIDE.md](docs/AI_PROMPTS_GUIDE.md)
