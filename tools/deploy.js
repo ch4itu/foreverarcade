@@ -47,7 +47,7 @@ process.on('unhandledRejection', e => { console.error('unhandled', e.message); }
     const room = pd.data.length - 45;
     const want = Number(process.env.EXTEND_TO || 0);
     if (so.length > room || want > room) {
-      const add = Math.max(so.length, want) - room;
+      const add = Math.max(Math.max(so.length, want) - room, 10240); // the loader refuses an extension under 10 KB
       await sendTx([new TransactionInstruction({ programId: LOADER, keys: [
         { pubkey: programData, isSigner: false, isWritable: true }, { pubkey: prog.publicKey, isSigner: false, isWritable: true },
         { pubkey: SystemProgram.programId, isSigner: false, isWritable: false }, { pubkey: payer.publicKey, isSigner: true, isWritable: true }],

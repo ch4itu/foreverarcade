@@ -159,6 +159,9 @@ async function place(label, account, program, init, delegate) {
     const id = Buffer.alloc(16); id.write('market-ludo');
     const games = r ? Array.from({ length: r[49] }, (_, i) => Buffer.from(r.subarray(64 + i * 49, 80 + i * 49))) : [];
     if (VEGAM && !games.some(g => g.equals(id))) await ers('play: Market Ludo registered', new TransactionInstruction({ programId: PLAY, keys: regKeys, data: Buffer.concat([Buffer.from([4]), id, VEGAM.toBuffer(), Buffer.from([1])]) }));
+    // Ludo Freeflow: its wins on the leaderboard can be claimed as Freeflow Winner relics (the program reads the Ludo board)
+    const lid = Buffer.alloc(16); lid.write('ludo-freeflow');
+    if (!games.some(g => g.equals(lid))) await ers('play: Ludo Freeflow registered', new TransactionInstruction({ programId: PLAY, keys: regKeys, data: Buffer.concat([Buffer.from([4]), lid, LUDO.toBuffer(), Buffer.from([1])]) }));
     if (!r || !r[48]) {
       // the Devnet odds: Ember 60%, Compass 30%, Bell 9%, Crest 1% (kind, rarity, weight out of 10,000)
       const odds = Buffer.from('010070170201b80b0302840304036400', 'hex');
@@ -183,7 +186,7 @@ async function place(label, account, program, init, delegate) {
   // reserve for saving the owner's changes to Solana (25 changes at the announced 0.001 SOL fee)
   if (ADS) {
     const adsRent = await base.getMinimumBalanceForRentExemption(4096);
-    for (const [app, name] of [[1, 'smaranworld'], [2, 'market ludo'], [3, 'ludo freeflow']]) {
+    for (const [app, name] of [[1, 'smaranworld'], [2, 'market ludo'], [3, 'ludo freeflow']].filter(([, n]) => VEGAM || n !== 'market ludo')) {
       const acct = pda([Buffer.from('smaran-ads2'), Buffer.from([app])], ADS);
       await place(`ads for ${name}`, acct, ADS,
         () => new TransactionInstruction({ programId: ADS, keys: [k(op.publicKey, true, true), k(acct, false, true), k(SystemProgram.programId, false, false)],
