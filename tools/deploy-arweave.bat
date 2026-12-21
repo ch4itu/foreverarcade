@@ -13,20 +13,27 @@ if exist "%REPO%\.git" (git -C "%REPO%" pull --ff-only) else (git clone https://
 if errorlevel 1 (echo Could not get the repo. & pause & exit /b 1)
 set "WALLET="
 set /p "WALLET=1. Full path of your ArDrive / Arweave wallet file (.json, pays the upload): "
-if not exist "%WALLET%" (echo That file was not found. & pause & exit /b 1)
+if not defined WALLET (echo Nothing entered for the upload wallet. & pause & exit /b 1)
+set "WALLET=%WALLET:"=%"
+if not exist "%WALLET%" (echo That wallet file was not found: %WALLET% & pause & exit /b 1)
 set "SOL="
-set /p "SOL=2. Full path of the Solana keypair file that owns foreverarcade (press Enter to paste a base58 key instead): "
+set /p "SOL=2. The Solana wallet that owns foreverarcade: its keypair file path, or paste its secret key: "
+if not defined SOL (echo Nothing entered for the Solana wallet. & pause & exit /b 1)
+set "SOL=%SOL:"=%"
 cd /d "%REPO%"
 echo Uploading site\ and pointing foreverarcade.ar.io at it...
-if defined SOL (
-  if not exist "%SOL%" (echo That file was not found. & pause & exit /b 1)
-  call npx -y -p @ar.io/deploy ario-deploy deploy --deploy-folder site --sig-type arweave --wallet "%WALLET%" --use-arns --arns-name foreverarcade --arns-wallet "%SOL%"
-) else (
-  set /p "ARNS_KEY=Paste the base58 Solana secret key that owns foreverarcade: "
-  call npx -y -p @ar.io/deploy ario-deploy deploy --deploy-folder site --sig-type arweave --wallet "%WALLET%" --use-arns --arns-name foreverarcade
-)
+if exist "%SOL%" goto withfile
+rem not a file: take it as the base58 secret key (it stays in this window only)
+set "ARNS_KEY=%SOL%"
+set "SOL="
+call npx -y -p @ar.io/deploy ario-deploy deploy --deploy-folder site --sig-type arweave --wallet "%WALLET%" --use-arns --arns-name foreverarcade
+goto after
+:withfile
+call npx -y -p @ar.io/deploy ario-deploy deploy --deploy-folder site --sig-type arweave --wallet "%WALLET%" --use-arns --arns-name foreverarcade --arns-wallet "%SOL%"
+:after
 if errorlevel 1 (echo The upload did not finish. If no new address was printed above, foreverarcade.ar.io was not changed. & pause & exit /b 1)
 set "ARNS_KEY="
+set "SOL="
 echo.
 echo Done. foreverarcade.ar.io shows the new pages within a few minutes. 404.html is the fallback, so /user/^<name^> works.
 pause
