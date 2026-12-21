@@ -16,6 +16,7 @@ set /p "WALLET=1. Full path of your ArDrive / Arweave wallet file (.json, pays t
 if not defined WALLET (echo Nothing entered for the upload wallet. & pause & exit /b 1)
 set "WALLET=%WALLET:"=%"
 if not exist "%WALLET%" (echo That wallet file was not found: %WALLET% & pause & exit /b 1)
+if exist "%WALLET%\*" (echo That is a folder. Give the wallet FILE itself, the .json inside it, for example %WALLET%\wallet.json & pause & exit /b 1)
 set "SOL="
 set /p "SOL=2. The Solana wallet that owns foreverarcade: its keypair file path, or paste its secret key: "
 if not defined SOL (echo Nothing entered for the Solana wallet. & pause & exit /b 1)
