@@ -175,8 +175,21 @@ code, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-si
 .px-input:focus, input:focus, select:focus, textarea:focus { outline: 3px solid var(--fa-saffron) !important; outline-offset: 1px !important; }
 .note, small { color: var(--fa-dim) !important; }
 </style>
+<style data-source="site-menu">
+.fa-bar{position:sticky;top:0;z-index:50;background:#f4ecdd;border-bottom:2px solid #ebdfc8;padding:6px max(14px,env(safe-area-inset-left)) 0;margin:0 0 12px;font:700 15px/1.2 ui-rounded,'SF Pro Rounded',system-ui,-apple-system,'Segoe UI',sans-serif;color:#2a2420}
+.fa-bar .fa-in{max-width:720px;margin:0 auto}
+.fa-bar a{color:#2a2420;text-decoration:none}
+.fa-bar .fa-brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.02em;font-size:15px}
+.fa-bar .fa-brand svg{width:24px;height:24px}
+.fa-bar nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0;-webkit-overflow-scrolling:touch}
+.fa-bar nav::-webkit-scrollbar{display:none}
+.fa-bar nav a{flex:none;font-size:14px;padding:6px 12px;border-radius:999px;background:#ebdfc8;min-height:34px;display:inline-flex;align-items:center}
+.fa-bar nav a.on{background:#2a2420;color:#f4ecdd}
+</style>
 </head>
 <body>
+<div class="fa-bar"><div class="fa-in"><a class="fa-brand" href="../" aria-label="Forever Arcade, all apps"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="7" fill="#2a2420"/><rect x="4" y="4" width="10" height="10" rx="2" fill="#c8553d"/><rect x="16" y="4" width="10" height="10" rx="2" fill="#44709f"/><rect x="4" y="16" width="10" height="10" rx="2" fill="#5f8f55"/><rect x="16" y="16" width="10" height="10" rx="2" fill="#e0a23a"/></svg>FOREVER ARCADE</a>
+<nav aria-label="Forever Arcade"><a href="../#play">Play</a><a href="../whitepaper/">Paper</a><a href="../blog/">Blog</a><a href="../status/">Fuel</a><a href="../user/" class="on">Find a player</a><a href="../privacy/">Privacy</a></nav></div></div>
 <main>
   <div class="top"><a id="home" href="../">All apps</a><span class="topBtns"><button id="meBtn" class="px-btn" type="button" hidden>This is me</button><button id="share" class="px-btn" type="button" hidden>Share</button></span></div>
   <section class="hero"><div class="avatar" id="avatar" aria-hidden="true">?</div><div class="who"><h1 id="title">Player</h1><p class="since" id="since">A Smaran player. Everything on this page is theirs, kept on the chain.</p><div class="chips" id="chips"></div></div></section>
