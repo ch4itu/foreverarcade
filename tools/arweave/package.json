@@ -1,0 +1,6 @@
+{
+  "name": "foreverarcade-upload",
+  "private": true,
+  "description": "Pins the Arweave upload tool and everything it uses, for .github/workflows/arweave.yml",
+  "dependencies": { "@ar.io/deploy": "2.1.2" }
+}
