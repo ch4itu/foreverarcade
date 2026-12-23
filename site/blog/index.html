@@ -148,7 +148,7 @@ code, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-si
 </head>
 <body>
 <div class="fa-bar"><div class="fa-in"><a class="fa-brand" href="../" aria-label="Forever Arcade, all apps"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="7" fill="#2a2420"/><rect x="4" y="4" width="10" height="10" rx="2" fill="#c8553d"/><rect x="16" y="4" width="10" height="10" rx="2" fill="#44709f"/><rect x="4" y="16" width="10" height="10" rx="2" fill="#5f8f55"/><rect x="16" y="16" width="10" height="10" rx="2" fill="#e0a23a"/></svg>FOREVER ARCADE</a>
-<nav aria-label="Forever Arcade"><a href="../#play">Play</a><a href="../whitepaper/">Paper</a><a href="../svarga/">Svarga</a><a href="../blog/" class="on">Blog</a><a href="../status/">Fuel</a><a href="../user/">Find a player</a><a href="../privacy/">Privacy</a></nav></div></div>
+<nav aria-label="Forever Arcade"><a href="../#play">Play</a><a href="../whitepaper/">Paper</a><a href="../svarga/">Svarga</a><a href="../blog/" class="on">Blog</a><a href="../status/">Fuel</a><a href="../user/">My profile</a><a href="../privacy/">Privacy</a></nav></div></div>
 <main>
   <div class="top"><a href="../">All apps</a><button id="share" class="px-btn" type="button">Share</button></div>
   <h1 id="title">Blog</h1>
@@ -917,6 +917,9 @@ globalThis.Smaran = (() => {
   // passes (about the same time). It is stored in the locked key, so sign-in on any device reads it from there.
   const NEW_KDF = [{ memoryKiB: 131072, iterations: 6, parallelism: 1 }, { memoryKiB: 65536, iterations: 12, parallelism: 1 }];
 
+  // the last name signed in with, kept only in this browser so "My profile" can open your own page.
+  // Never the password or the key.
+  function rememberMe(name) { try { if (name) localStorage.setItem('smaran-me', name); } catch (e) { /* storage off */ } }
   async function signUp({ name, passphrase, onProgress, kdf } = {}) {
     // every app gets the same rules: a password that is hard to guess, and the stronger lock
     let plain = String(name || '');
@@ -933,6 +936,7 @@ globalThis.Smaran = (() => {
     // sign-up finishes only when the finalized Solana registry holds this exact player (recoverable on any device)
     if (!await S.settleNewPlayer({ account: made.account, nameHash: made.nameHash, shard: made.shard, envelope: made.envelope, ...where }))
       throw new Error('Your player was created on the MagicBlock rollup but is not saved to Solana yet, so another device could not find it yet. In a minute, use Sign in with the same name and password.');
+    rememberMe(made.name);
     return player(made.account, made.name);
   }
 
@@ -965,6 +969,7 @@ globalThis.Smaran = (() => {
   // Brings the same player back on any device: reads the locked copy and unlocks it in this browser.
   async function signIn({ name, passphrase } = {}) {
     const back = await S.restorePlayer({ name, password: passphrase, ...where });
+    rememberMe(back.name);
     return player(back.account, back.name);
   }
 
