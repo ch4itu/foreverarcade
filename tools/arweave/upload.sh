@@ -16,4 +16,4 @@ printf '%s' "$ARWEAVE_WALLET" > "$dir/wallet.json"
 unset ARWEAVE_WALLET
 ARNS_KEY=$(printf '%s' "$ARNS_KEY" | tr -d '[:space:]'); export ARNS_KEY
 tools/arweave/node_modules/.bin/ario-deploy deploy --deploy-folder site --sig-type arweave \
-  --wallet "$dir/wallet.json" --use-arns --arns-name foreverarcade
+  --compress gzip --incremental --wallet "$dir/wallet.json" --use-arns --arns-name foreverarcade
