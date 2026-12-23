@@ -1,0 +1,40 @@
+# After a merge that changes site/, checks the pages, uploads them to Arweave and points foreverarcade.ar.io at them.
+# Also runs by hand: Actions, "Upload to Arweave", Run workflow.
+# Two repository secrets, added by the owner in GitHub's settings and never written anywhere else:
+#   ARWEAVE_WALLET  the whole text of the Arweave wallet file (.json); its Turbo credits pay for the upload
+#   ARNS_KEY        the secret key (base58) of the one Solana account that owns the name foreverarcade, not a phrase
+name: Upload to Arweave
+on:
+  push:
+    branches: [main]
+    paths: [site/**, .github/workflows/arweave.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arweave
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - run: node tools/check-site.mjs site
+  upload:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # exact versions from the lock file, and no install scripts, so nothing new runs beside the keys
+      - run: npm ci --ignore-scripts --prefix tools/arweave
+      - name: Upload site/ and point foreverarcade.ar.io at it
+        env:
+          ARWEAVE_WALLET: ${{ secrets.ARWEAVE_WALLET }}
+          ARNS_KEY: ${{ secrets.ARNS_KEY }}
+        run: bash tools/arweave/upload.sh
