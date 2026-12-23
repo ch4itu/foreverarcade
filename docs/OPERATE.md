@@ -45,6 +45,10 @@ Step 2 adds 280 places (about 0.44 SOL), step 3 adds 560, up to 8,820 places in 
 ## Publishing the pages
 
 1. `node launch/site.js launch/mainnet.json mainnet site` (from the Smaran sources) writes `site/`.
-2. `tools\deploy-arweave.bat` uploads `site/` to Arweave with the owner's Arweave wallet and points
+2. After every merge that changes `site/`, the GitHub Action "Upload to Arweave" checks the pages, uploads them and
+   points `foreverarcade.ar.io` at them. It needs two repository secrets: `ARWEAVE_WALLET` (the whole text of the
+   Arweave wallet `.json`) and `ARNS_KEY` (the secret key of a Solana account that is a controller of the name, with a
+   little SOL for fees; not the owner account and not a recovery phrase). To run it by hand: Actions, Upload to
+   Arweave, Run workflow. The same from a PC: `tools\deploy-arweave.bat` uploads `site/` to Arweave with the owner's Arweave wallet and points
    `foreverarcade.ar.io` at it. `404.html` becomes the fallback, so `/user/<name>` works.
 3. GitHub Pages serves the same `site/` folder from this repo.

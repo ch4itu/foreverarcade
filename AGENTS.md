@@ -26,7 +26,9 @@ running after their maker is gone.
 4. **No money games.** No stakes, deposits, cash prizes, betting or trading. Rewards are keepsakes (relics, villages,
    points). Use the words "online social game".
 5. **Never touch keys.** Never ask for, print, log, commit or paste a private key, seed phrase or password. Key files
-   (`*.json` keypairs) never go into this repo. Deploys are signed only by the owner, on their own machine.
+   (`*.json` keypairs) never go into this repo. Program deploys are signed only
+   by the owner's keys, never from this repo. Site uploads to Arweave run in `.github/workflows/arweave.yml` with two
+   GitHub secrets the owner added; never print them, and never change that workflow without the owner's explicit yes.
 6. **Devnet first.** Any new or changed program is deployed and tested on Solana devnet before mainnet. Mainnet
    changes need the owner's explicit yes.
 7. **Players never need SOL.** Moves run on MagicBlock's rollup for free; anything a player signs is signed with
