@@ -7,7 +7,7 @@ name: Upload to Arweave
 on:
   push:
     branches: [main]
-    paths: [site/**, .github/workflows/arweave.yml]
+    paths: [site/**, tools/arweave/**, .github/workflows/arweave.yml]
   workflow_dispatch:
 permissions:
   contents: read
