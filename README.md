@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" width="110" alt="A broken ladder">
+
 # Forever Arcade
 
 Games on Solana you play with a name and a password. No wallet, no seed phrase, no money in or out. Built to keep
@@ -9,11 +11,12 @@ running after their maker is gone.
 | --- | --- |
 | Ludo Freeflow (win an online match, claim a relic) | `/ludo-freeflow/` |
 | SmaranWorld (a village for each first relic) | `/smaranworld/` |
+| Svarga (a home in the city, and offices) | `/svarga/` |
 | A player's page | `/user/<name>` |
 | Account | `/login/` |
 | Network settings (for developers) | `/network/` |
 
-The pages talk only to Solana mainnet and MagicBlock's public rollup No
+The pages talk only to Solana mainnet and MagicBlock's public rollup. No
 server of ours. Online social games: no stakes, no deposits, no cash prizes.
 
 - Build an app: [docs/BUILD_AN_APP.md](docs/BUILD_AN_APP.md) · with an AI: [docs/AI_PROMPTS_GUIDE.md](docs/AI_PROMPTS_GUIDE.md)
