@@ -2,7 +2,35 @@
 <html lang="en">
 <head>
 <script data-source="admin">globalThis.FA_ADMIN = {"player":"4nPz8KHveaqz3msa7UuKQMSXSV1dEtHmx4GGtiaM9VPN","net":{"ADMIN":"ET3JpMo7qxVBzNN1NPxex3jLdQ5EMMt6phA5K4AJ3Cg4","REGISTRY":"BUzg2V6CU5hahWMYa4jLG6EzfvUFTB6bCyzqKpCA6tQo","LUDO":"Hz2AbjooXQVyNocazcFXsMjF95mwbSX1pQY9MzkNJ2GP","PLAY":"21NRiKfP6qxSvDs99ftaC1JuqQT7UNpcDrKWk5mtdofk","CITY":"5xJ3mHMNcK65Hc2kikbqAdMzdmwZRRWnngYu3gFJCith","ADS":"BTeWg6NH4f3z14i1z7XupNdLYJw5CibGJjxN5ZQ5Ph7o","SAVE_FUND":"EfoJjjJvgTQcBzPu4PeR7ENaZoAUddLLAdfajeZ2J6VC","PUBLIC_ROLLUP":"MAS1Dt9qreoRMQ14YQuhg8UTZMMzDdKhmkZMECCzk57","baseUrl":"https://solana-rpc.publicnode.com","erUrl":"https://as.magicblock.app"}};</script>
-<script data-source="network">(() => { const c = {"network":"mainnet","genesis":"5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d","baseUrl":"https://solana-rpc.publicnode.com","erUrl":"https://as.magicblock.app","registryProgram":"BUzg2V6CU5hahWMYa4jLG6EzfvUFTB6bCyzqKpCA6tQo","erValidator":"MAS1Dt9qreoRMQ14YQuhg8UTZMMzDdKhmkZMECCzk57","erFeeVault":"5SRuhQybZ3FqmymaxoipqnieGZ5bNnrQqYwUZSRoCCZQ","ludoProgram":"Hz2AbjooXQVyNocazcFXsMjF95mwbSX1pQY9MzkNJ2GP","vrfQueue":"5hBR571xnXppuCPveTrctfTU7tJLSN94nq7kv7FRK5Tc","playProgram":"21NRiKfP6qxSvDs99ftaC1JuqQT7UNpcDrKWk5mtdofk","playPublic":true,"cityProgram":"5xJ3mHMNcK65Hc2kikbqAdMzdmwZRRWnngYu3gFJCith","smaranWorldUrl":"../smaranworld/","adsProgram":"BTeWg6NH4f3z14i1z7XupNdLYJw5CibGJjxN5ZQ5Ph7o","siteOwner":"4nPz8KHveaqz3msa7UuKQMSXSV1dEtHmx4GGtiaM9VPN","defaults":{"baseUrl":"https://solana-rpc.publicnode.com","erUrl":"https://as.magicblock.app"}}; try { const o = JSON.parse(localStorage.getItem('smaran.network') || 'null'); if (o && o.genesis === c.genesis) { if (o.baseUrl) c.baseUrl = o.baseUrl; if (o.erUrl) c.erUrl = o.erUrl; c.customNetwork = !!(o.baseUrl || o.erUrl); } } catch (e) {} globalThis.SMARAN_CONFIG = Object.freeze(c); })();</script>
+<script data-source="network">(() => { const c = {"network":"mainnet","genesis":"5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d","baseUrl":"https://solana-rpc.publicnode.com","erUrl":"https://as.magicblock.app","registryProgram":"BUzg2V6CU5hahWMYa4jLG6EzfvUFTB6bCyzqKpCA6tQo","erValidator":"MAS1Dt9qreoRMQ14YQuhg8UTZMMzDdKhmkZMECCzk57","erFeeVault":"5SRuhQybZ3FqmymaxoipqnieGZ5bNnrQqYwUZSRoCCZQ","ludoProgram":"Hz2AbjooXQVyNocazcFXsMjF95mwbSX1pQY9MzkNJ2GP","vrfQueue":"5hBR571xnXppuCPveTrctfTU7tJLSN94nq7kv7FRK5Tc","playProgram":"21NRiKfP6qxSvDs99ftaC1JuqQT7UNpcDrKWk5mtdofk","playPublic":true,"cityProgram":"5xJ3mHMNcK65Hc2kikbqAdMzdmwZRRWnngYu3gFJCith","smaranWorldUrl":"../smaranworld/","adsProgram":"BTeWg6NH4f3z14i1z7XupNdLYJw5CibGJjxN5ZQ5Ph7o","siteOwner":"4nPz8KHveaqz3msa7UuKQMSXSV1dEtHmx4GGtiaM9VPN","baseBackups":["https://solana-mainnet.gateway.tatum.io","https://solana.api.pocket.network"],"defaults":{"baseUrl":"https://solana-rpc.publicnode.com","erUrl":"https://as.magicblock.app"}}; try { const o = JSON.parse(localStorage.getItem('smaran.network') || 'null'); if (o && o.genesis === c.genesis) { if (o.baseUrl) c.baseUrl = o.baseUrl; if (o.erUrl) c.erUrl = o.erUrl; c.customNetwork = !!(o.baseUrl || o.erUrl); } } catch (e) {} globalThis.SMARAN_CONFIG = Object.freeze(c); ((c) => {
+const clean = (u) => String(u || '').replace(/\/+$/, ''), first = clean(c.baseUrl), all = [first, ...(c.baseBackups || []).map(clean)];
+if (c.customNetwork || all.length < 2 || typeof fetch !== 'function') return;
+const real = globalThis.fetch.bind(globalThis), rest = new Map();
+const busy = (t) => t.includes('"error"') && /rate.?limit|too many|quota|capacity|forbidden|not allowed|unavailable|-32029|-32052/i.test(t.slice(0, 600));
+globalThis.fetch = async (input, init) => {
+if (typeof input !== 'string' && !(input instanceof URL)) return real(input, init);
+if (clean(input) !== first || !init || typeof init.body !== 'string') return real(input, init);
+const now = Date.now(), order = [...all].sort((a, b) => ((rest.get(a) || 0) > now) - ((rest.get(b) || 0) > now));
+let last, failed;
+for (const url of order) {
+const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 9000), outer = init.signal;
+const pass = () => stop.abort();
+if (outer) { if (outer.aborted) { clearTimeout(timer); return real(input, init); } outer.addEventListener('abort', pass, { once: true }); }
+try {
+const res = await real(url, { ...init, signal: stop.signal }), text = await res.text();
+const again = new Response(text, { status: res.status, statusText: res.statusText, headers: { 'content-type': 'application/json' } });
+if (res.ok && !busy(text)) { rest.delete(url); return again; }
+last = again;
+} catch (e) {
+if (outer && outer.aborted) throw e;
+failed = e;
+} finally { clearTimeout(timer); if (outer) outer.removeEventListener('abort', pass); }
+rest.set(url, Date.now() + 30000);
+}
+if (last) return last;
+throw failed;
+};
+})(c); })();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Player · Smaran</title>

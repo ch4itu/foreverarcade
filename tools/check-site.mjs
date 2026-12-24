@@ -49,7 +49,7 @@ if (chromium) {
     await page.goto(`http://127.0.0.1:${port}/${app}`, { waitUntil: 'load' }).catch((e) => errors.push(e.message));
     await page.waitForTimeout(8000);
     const cfg = await page.evaluate(() => globalThis.SMARAN_CONFIG || {}).catch(() => ({}));
-    const allowed = new Set([cfg.baseUrl, cfg.erUrl].filter(Boolean).map((u) => new URL(u).host));
+    const allowed = new Set([cfg.baseUrl, ...(cfg.baseBackups || []), cfg.erUrl].filter(Boolean).map((u) => new URL(u).host));
     if (app.startsWith('market-ludo')) { allowed.add('api.geckoterminal.com'); allowed.add('api.coingecko.com'); allowed.add('assets.coingecko.com'); allowed.add('coin-images.coingecko.com'); if (cfg.vegamRelay) allowed.add(new URL(cfg.vegamRelay).host); }
     const extra = [...hosts].filter((h) => !allowed.has(h));
     const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1).catch(() => false);
