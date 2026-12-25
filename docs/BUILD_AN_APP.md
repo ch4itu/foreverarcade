@@ -21,7 +21,10 @@ Start from an existing app folder in `site/` (Ludo Freeflow is the simplest). Ev
 Sign-in (the bundled `smaran.js`, already in every app page):
 
 ```js
-const p = await Smaran.signIn({ name, passphrase });   // or Smaran.signUp({ name, passphrase })
+const p = await Smaran.signIn({ name, passphrase });
+// a new player gives only a name: the page makes the password and the phone keeps it. `mount` is an empty element for
+// the card that shows it; `replaces` is your own form, hidden meanwhile
+// const p = await Smaran.createAccount({ name, mount, replaces: form, go: 'Play' });
 p.name; p.publicKey;                                   // the player's name and account
 p.keypair();                                           // a web3.js Keypair, to sign rollup transactions
 p.sign(bytes);                                         // an Ed25519 signature
