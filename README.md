@@ -10,6 +10,7 @@ running after their maker is gone.
 | App | Address |
 | --- | --- |
 | Ludo Freeflow (win an online match, claim a relic) | `/ludo-freeflow/` |
+| Carrom (the computer, two players on one phone, a daily puzzle) | `/carrom/` |
 | SmaranWorld (a village for each first relic) | `/smaranworld/` |
 | Svarga (a home in the city, and offices) | `/svarga/` |
 | A player's page | `/user/<name>` |

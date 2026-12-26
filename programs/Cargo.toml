@@ -1,5 +1,5 @@
 [workspace]
-members = ["registry", "ludo", "city", "ads"]
+members = ["carrom", "registry", "ludo", "city", "ads"]
 resolver = "2"
 
 [workspace.dependencies]
@@ -15,3 +15,7 @@ lto = true
 opt-level = 3
 incremental = false
 codegen-units = 1
+
+# carrom checks every input itself; its physics runs hundreds of steps per stroke and needs the compute
+[profile.release.package.carrom]
+overflow-checks = false
