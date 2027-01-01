@@ -19,7 +19,8 @@ running after their maker is gone.
 1. **Only these moving parts.** A page may talk to Solana mainnet RPC and MagicBlock's public rollup
    (`as.magicblock.app`), and nothing else. Market Ludo alone may also use CoinGecko (GeckoTerminal) and the owner's
    price relay. No CDNs, fonts, analytics, images or scripts from anywhere else. Use `SMARAN_CONFIG.baseUrl` and
-   `SMARAN_CONFIG.erUrl`, never a hard-coded URL: players can replace both in `network/`.
+   `SMARAN_CONFIG.erUrl`, never a hard-coded URL: players can replace both in `network/`. The page `quest/` contacts nothing else either, but its button opens
+   the owner's quest checker (`tools/quest/`) with a signature, for people who come from MagicQuests.
 2. **Self-contained pages.** One HTML file per app. Everything is embedded in it. It must work from Arweave, from
    GitHub Pages and from a local folder.
 3. **Mobile first.** Every screen works at 390 x 844 with touch. No horizontal scrolling.
