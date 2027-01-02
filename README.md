@@ -10,8 +10,9 @@ running after their maker is gone.
 | App | Address |
 | --- | --- |
 | Ludo Freeflow (win an online match, claim a relic) | `/ludo-freeflow/` |
+| Carroms (two or four players, or against the computer) | `/carrom/` |
 | SmaranWorld (a village for each first relic) | `/smaranworld/` |
-| Svarga (a home in the city, and offices) | `/svarga/` |
+| Svarga (a home in the city, offices, the garden Nandana and Naraka below it) | `/svarga/` |
 | A player's page | `/user/<name>` |
 | Account | `/login/` |
 | Network settings (for developers) | `/network/` |

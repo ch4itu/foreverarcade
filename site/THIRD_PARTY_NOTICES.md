@@ -4,6 +4,8 @@ The Three.js and TweetNaCl bundles retain their submitted code. The Solana SDK a
 
 `login/smaran.js` contains the same Solana web3.js 1.98.4, hash-wasm, noble-ciphers and TweetNaCl code as `magic-over/index.html`, copied unchanged by `login/build.py`, under the licenses below.
 
+`carrom/index.html` embeds `login/smaran.js` unchanged. Everything else in Carrom is this project's own: the physics, the drawings (made by code when the page opens) and the sounds (made by code as they play). It has no pictures, recordings or fonts from others.
+
 ## MediaPipe Tasks Vision 0.10.21 and the Pose Landmarker (lite) model
 
 Files: `magic-over/camera/vision.js` (the package's `vision_bundle.cjs`, renamed, without its source map link), `vision_wasm_internal.js`, `vision_wasm_internal.wasm` and `pose_landmarker_lite.task` (float16, version 1), otherwise unchanged. Source: https://github.com/google-ai-edge/mediapipe. Apache License 2.0, full text in [magic-over/camera/LICENSE-mediapipe.txt](magic-over/camera/LICENSE-mediapipe.txt).
@@ -210,7 +212,12 @@ generated, not taken from recordings by others.
 - Press Start 2P: Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P"
 - VT323: Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)
 
-Both are inside the pages with the pixel look.
+Both are inside the pages with the pixel look. Files and licences: [fonts/](fonts/).
+
+- Cinzel: Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+- Plus Jakarta Sans: Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
+
+These two are inside `ludo-freeflow-3d/index.html` and `market-ludo/index.html`.
 
 The licence text, the same for all of them:
 
@@ -307,6 +314,32 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
+
+## React and the libraries of the 3D games
+
+Ludo 3D, Market Ludo and Yugam are built with React and some of @react-three/fiber, @react-three/postprocessing,
+@react-three/rapier, framer-motion, lucide-react, phaser and three.js. Names, versions, copyrights and full licence texts:
+[ludo-freeflow-3d/app/src/THIRD_PARTY_NOTICES.md](ludo-freeflow-3d/app/src/THIRD_PARTY_NOTICES.md),
+[market-ludo/app/src/THIRD_PARTY_NOTICES.md](market-ludo/app/src/THIRD_PARTY_NOTICES.md) and
+[yugam/THIRD_PARTY_NOTICES.md](yugam/THIRD_PARTY_NOTICES.md). Yantram uses React, @react-three/fiber, three.js and Tailwind
+CSS under the same MIT License (React: copyright Meta Platforms, Inc. and affiliates; fiber: Paul Henschel, et al.; three.js:
+three.js authors; Tailwind CSS: Tailwind Labs, Inc.).
+
+## Music, pictures and models
+
+The project's MIT license covers its code. It does not cover these, which came with the games as they were supplied and stay
+under their own terms. Do not take them out for other uses:
+
+- the music tracks in Ludo 3D, Market Ludo, Yantram and Yugam (the first three from the music library of the tool the games
+  were made with, described there as royalty-free for commercial use);
+- the building, unit and scenery pictures in Yugam;
+- the six mech models in Yantram, from a mech asset pack.
+
+## Names and data of others
+
+Solana, MagicBlock, CoinGecko and the tokens shown in Market Ludo are names of their owners. They are used to say what the
+apps run on or where prices come from, not to claim a partnership or approval. Market Ludo's prices: powered by
+[CoinGecko API](https://www.coingecko.com/en/api/).
 
 ## Bundled dependency notices
 
