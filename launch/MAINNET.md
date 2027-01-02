@@ -56,19 +56,21 @@ Check these again on launch day: run `getIdentity` against both endpoints.
 | Item | SOL |
 | --- | --- |
 | Programs: registry, Ludo Freeflow, save fund | about 0.245 |
+| Program: Market Ludo | about 0.131 |
 | Programs: SMARAN PLAY (relics) and SmaranWorld | about 0.331 |
 | `setup.js`, Smaran and Ludo: 4 registry groups (140 places), 8 Ludo tables, the leaderboard with its 0.3 save reserve, the home payer | about 0.59 |
 | `setup.js --steps 2`: 8 more registry groups, 420 places in all | about 0.44 |
+| `setup.js`, Market Ludo: 4 player groups (0.1 save reserve each) and the race board | about 0.56 |
 | `setup.js`, SMARAN PLAY: registry and 8 shards (0.025 reserve each), the home payer, odds frozen | about 0.48 |
 | `setup.js`, SmaranWorld: 12 accounts (no saves, no reserve) | about 0.17 |
-| Ads: program, and an ads account (0.025 save reserve) each for SmaranWorld and Ludo Freeflow | about 0.15 |
+| Ads: program, and an ads account (0.025 save reserve) each for SmaranWorld, Market Ludo and Ludo Freeflow | about 0.17 |
 | A start for the save fund | 0.15 |
-| **Total, everything, 420 places** | **about 2.6, send 2.9** |
+| **Total, everything, 420 places** | **about 3.3, buy 3.5** |
 
 The extra in "buy" covers fees and the upload buffer: deploying needs about twice a program's rent for a moment, and
 that SOL comes back when the deploy finishes. Rent is set by the network and can change: `setup.js --dry-run` reads
-today's. On mainnet and its rehearsal, SMARAN PLAY runs on the public rollup (not the private
-rollup it uses on Devnet), so every cost above is known. Market Ludo is shown from devnet only.
+today's. On mainnet and its rehearsal, SMARAN PLAY runs on the public rollup next to Market Ludo (not the private
+rollup it uses on Devnet), so a claim reads the race result directly and every cost above is known.
 
 ## Ads owner (before building for mainnet)
 
@@ -121,6 +123,24 @@ All commands run on your computer, from the repository folder. Claude can prepar
 
 An upgrade that makes a program bigger must first extend it by at least 10,240 bytes (the loader refuses less):
 `EXTEND_TO=<new size> node tools/deploy.js ... --upgrade` in the rehearsals. That costs rent on the extra bytes.
+
+## The owner's launch page (January 2027)
+
+For later launches nobody needs a computer with the keys on it. `launch/move-page.js` makes one page that holds the
+built programs and, sealed to the owner's Smaran account, the keys of new program addresses. The owner opens it on the
+site (`/launch/`), signs in, picks the admin key file and presses one button. The page (`launch/mover.js`) uploads the
+programs, switches them on, opens the accounts and hands them to MagicBlock, and reads every result back. It reads
+first what is already there, so it can be stopped at any point and started again. The operator key never leaves the
+browser. It is taken off the site when the launch is done.
+
+Rehearsed on Devnet on 2 January 2027 with the mainnet city as the first version and fresh addresses: an upgrade that
+needs more room, two new programs and 27 accounts, about 0.79 SOL, in 3 to 7 minutes; once from Node, stopped halfway
+and started again, and once from the page at phone size with a Smaran sign-in and a sealed key file.
+
+**2 January 2027, done:** the city upgrade, Nandana, Carroms and 27 accounts went to mainnet from the owner's phone; every
+program and account was read back and equals what was built. **Next on the page:** points complete. Ludo, Carroms, the
+city and the relic program upgraded, and two more leaderboard pages for each game. Done on Devnet with the real devnet
+programs the same day (0.228 SOL).
 
 ## Not covered yet
 

@@ -21,8 +21,9 @@ const env = (k, d) => (typeof Deno !== "undefined" ? Deno.env.get(k) : process.e
 const PORT = Number(env("PORT", "8796")), ER = env("ER", "https://as.magicblock.app"), FILE = env("LINKS", "./links.jsonl"), SITE = env("SITE", "https://foreverarcade.ar.io/quest/"), PARCELS = 3;
 const AVATARS = ["Hk7N2fWTXququzsUGfT3gK1YTGozbndpxoEjijpAgE4", "ARGC6j6HKsj1HEnZ2F6CS2RZTLXdgT4NDcc11xFbV6pX", "7PH1PZVD6eTwNjWLWo7Vsa9abJ57XCQFb5zhq9sXhvFh", "3KTuCsqhT7c3nDQk4eKW1jjnDcbJpD5M1DuuYyW6yNiB"];
 const TABLES = ["CifpiQgSnquDowG4UCqReqb8pcT3PEuE1h6ZaJFrdzko", "Ep8s2EYTD3fNc2rnpN5UByfxonpmPxTQmnZBYGkFGACT", "3GKp8ZHPsHJEvGgw8kULoXmgDXig327c3pBW3np2bBDn", "CDTUXze1HSwLj62xJevdnazSmeEH9esZnRa53FGt3Y2d", "BbbVYo9QCsscXdzEZpdY5zvDedveeVMZynvU5Y5vGGcC", "G8kLT4bpvKdapqdggzUBjQxqQAAgxM1PHAimj1qc5P4K", "4rYD9eMYy7VqmKCzgJ38EA2xGZutj7E7wVZ3BftBPe8S", "6NFbeumoVHBJdYpTEBNst4iEKkWFtWMsi8sugnwdmbn1"];
-const BOARD = "3BG9HFhBiqcvdif389SdMDqDGj2UHMfK7zn5oJFGjWS5";
-const CARROMS = "5oo3Hh4jE3qSjgU2h4QqD4jCkBkP29RpQTCL9sYU5Ym4", ROOM = "An4wgyjLRptf5GBtw1AAesyupvDRPwyYkLhC7o1W8hQL";
+// the two games' leaderboards, three pages each; a player has one row on one of them
+const BOARD = ["3BG9HFhBiqcvdif389SdMDqDGj2UHMfK7zn5oJFGjWS5", "CE6i45u5YqQG5mPxPAnuVxNRYHaf1RJwwWqSg2E6auGC", "BqKhDif68REsk6rtxHoWXwpaLQj4YxGnJ8Ry57ShaVjU"];
+const CARROMS = ["5oo3Hh4jE3qSjgU2h4QqD4jCkBkP29RpQTCL9sYU5Ym4", "DKg2gCmWUcpu6jYwjb4PHEcajqWF7q3e86Kwozfatsai", "5EjffEoL1co2oQZdJ3NFFbEzUtbU4gtZs7SXZuhTr55z"], ROOM = "An4wgyjLRptf5GBtw1AAesyupvDRPwyYkLhC7o1W8hQL";
 const GARDENS = ["J9DQsXfbGiXgaiYJHEjueuWHRfzYdqayu8fgTp9dq1Ro", "9bLuyHZyKXX8qZLXCiEondH2QXPbQhfNekucyDD4jRtu", "5QP1jUK8wh7xt5G6GBkTMZEDasyYvCoW57jBdtjvzzwX", "5vYAfCPhSDqQ6F5XYWYTvLRDx3D5P9uxjbe5eH7enNv8", "BTr75syzHmaxZobxtef9BqwV3NNDFWbk7SxAYKTMBPs4", "GJXXXeisRQ3Dkn2CF1KVvVHgSUeJSX4yTY2RWqoEMaZP", "5iiwA3B8noaTUwCyy34omtNWuvvupmfWGn2TZ6qNtJTj", "8zfLUgVogfPeqrRMtjRAx8NtuhAQVMr6Q5fSqXAyxtXs", "DAUWJ93rqouMKCPcwSa8Dj8VfBYaKGaZWBbdbpcBursY", "r9kPB2qPu1cwXeBBVRL9NxkuXwr8KzVrwRgCDTNf41M", "KasdjFjrLi6goXuxCzF1BaC6hEkQZb1Rw7azZy7mE7s", "CJ3FsJbyMNWse88kdNQynUuWoK3UXt7Dfb1K4PdMtzoe", "CwSuY1PSn478hvjsjCiqst1cNbduCtM3C6hSRbh2ERVF", "8CQAaA3TKJQ54TYznKsKvarUydjwc3rWS7Ti1xKVYoxk", "AkYUpTnfZhcijuJBsmXm2qsfgp1zANVCPrPF6epF79Ch"];
 const NARAKA = 29, PLACES = 5, WORDS_FROM = 20816; // the bit of Naraka in the passport; 29 December 2026 in days since 1970
 
@@ -68,10 +69,12 @@ async function passport(key) {
 }
 /** Online wins on a leaderboard. Ludo Freeflow's and Carroms' are made alike. */
 async function wins(key, board = BOARD, mark = "LFBOARD1") {
-  const [b] = await accounts([board]);
-  if (!b || b.toString("latin1", 0, 8) !== mark) throw new Error("the leaderboard cannot be read");
-  const rows = Math.min(b.readUInt16LE(8), Math.floor((b.length - 16) / 56));
-  for (let r = 0, o = 16; r < rows; r++, o += 56) if (b.subarray(o, o + 32).equals(key)) return b.readUInt16LE(o + 48);
+  const pages = (await accounts(board)).filter((b) => b && b.toString("latin1", 0, 8) === mark);
+  if (!pages.length) throw new Error("the leaderboard cannot be read");
+  for (const b of pages) {
+    const rows = Math.min(b.readUInt16LE(8), Math.floor((b.length - 16) / 56));
+    for (let r = 0, o = 16; r < rows; r++, o += 56) if (b.subarray(o, o + 32).equals(key)) return b.readUInt16LE(o + 48);
+  }
   return 0;
 }
 
