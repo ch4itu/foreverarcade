@@ -46,7 +46,6 @@ const ETERNAL = id('ETERNAL', '6e5ied8gFYVSEoc6wWGwBwVSFAC9DZNYAgKg53M1rGdb');
 const PROFILE = id('PROFILE', '6NZWXqDkxTDEAjyqvYxkYJSbXbrMQxjFiWB9X1rjBjem');
 const LUDO = id('LUDO', '2i2REZWzDeAqKuJBEypH9fBtVZB6jmZbBRX7YH4fiETp');
 const VEGAM = id('VEGAM', '7PZ7J76BcBjiKbzx73Dud9vYoduWh5RZuFoHB9N7JWXN');
-const CITY = id('CITY', null); // Svarga's villas, characters and blog (only the operator may hand them back and delegate them)
 
 // 0.001 SOL: MagicBlock's announced higher charge per save (0.0001 SOL today). Must match SAVE_FEE in the program.
 const SAVE_FEE = 1000000;
@@ -66,11 +65,10 @@ function accounts() {
     list.push({ name, program, address: pda(seeds, program), er, entry, a, b, handBack: Buffer.from(handBack), delegate: Buffer.from(delegate) });
   const mas1 = new PublicKey(VALIDATOR[AS]).toBuffer();
   const tee = new PublicKey(VALIDATOR[TEE]).toBuffer();
-  // on Devnet the names stay on Solana since 30 Dec 2026 (programs/door): nothing to refill, nothing to put back
-  if (NETFILE) for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 4; i++) {
     add(`registry ${i}`, REGISTRY, ['sabha-reg', [i]], AS, 0, i, 0, [5], Buffer.concat([Buffer.from([3, i, 1]), mas1, u32(NO_TIMED_COMMITS)]));
   }
-  if (NETFILE) for (let g = 1; g <= 5; g++) {
+  for (let g = 1; g <= 5; g++) {
     for (let i = 0; i < 4 << g; i++) {
       add(`registry ${g}.${i}`, REGISTRY, ['sabha-reg', [g], [i]], AS, 1, g, i, [5], Buffer.concat([Buffer.from([3, i, 1]), mas1, u32(NO_TIMED_COMMITS)]));
     }
@@ -110,12 +108,6 @@ function accounts() {
     add(`market ludo group ${i}`, VEGAM, ['smaran-vegam', [i]], AS, 12, i, 0, [8, 0, i], Buffer.concat([Buffer.from([1, 0, i]), u32(NO_TIMED_COMMITS)]));
   }
   add('market ludo board', VEGAM, ['smaran-vegam-board'], AS, 13, 0, 0, [8, 1, 0], Buffer.concat([Buffer.from([1, 1, 0]), u32(NO_TIMED_COMMITS)]));
-  for (const [name, seed, entry, kind, count] of [['svarga villas', 'svarga-villas', 14, 4, 12], ['svarga characters', 'svarga-avatars', 15, 5, 4], ['blog', 'svarga-blog', 16, 6, 64]]) {
-    for (let i = 0; i < count; i++) {
-      add(`${name} ${i}`, CITY, [seed, [i]], AS, entry, i, 0, [8, kind, i], Buffer.concat([Buffer.from([1, kind, i]), u32(NO_TIMED_COMMITS)]));
-      if (list.length && list[list.length - 1].name === `${name} ${i}`) list[list.length - 1].operatorOnly = true;
-    }
-  }
   return list;
 }
 
@@ -221,13 +213,9 @@ async function main() {
     return;
   }
 
-  const ers = { [AS]: new Connection(AS, 'confirmed') };
+  const ers = { [AS]: new Connection(AS, 'confirmed'), [TEE]: new Connection(await teeUrl(signer), 'confirmed') };
   await checkIdentity(ers[AS], VALIDATOR[AS], 'the public rollup');
-  // the private rollup only where this network has an account there (mainnet has none)
-  if (accounts().some((a) => a.er === TEE)) {
-    ers[TEE] = new Connection(await teeUrl(signer), 'confirmed');
-    await checkIdentity(ers[TEE], VALIDATOR[TEE], 'the private rollup');
-  }
+  await checkIdentity(ers[TEE], VALIDATOR[TEE], 'the private rollup');
 
   const fundInfo = await base.getAccountInfo(FUND);
   const fundRent = await base.getMinimumBalanceForRentExemption(64);
@@ -239,11 +227,9 @@ async function main() {
 
   const rents = {};
   const only = arg('--only');
-  const isOperator = NET.ADMIN && signer.publicKey.toBase58() === NET.ADMIN;
-  const list = accounts().filter((a) => (!only || a.name.includes(only)) && (isOperator || !a.operatorOnly || !apply));
+  const list = accounts().filter((a) => !only || a.name.includes(only));
   const infos = [];
-  // 10 at a time: public RPC nodes (publicnode, mainnet's default) refuse more in one call
-  for (let i = 0; i < list.length; i += 10) infos.push(...(await base.getMultipleAccountsInfo(list.slice(i, i + 10).map((a) => a.address))));
+  for (let i = 0; i < list.length; i += 90) infos.push(...(await base.getMultipleAccountsInfo(list.slice(i, i + 90).map((a) => a.address))));
   for (let k = 0; k < list.length; k++) {
     const acct = list[k];
     let info = infos[k];

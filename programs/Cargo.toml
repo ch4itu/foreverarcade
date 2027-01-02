@@ -1,5 +1,5 @@
 [workspace]
-members = ["carrom", "game", "registry", "leaderboard", "ludo", "city", "yantram", "yugam", "ads", "armory", "nandana"]
+members = ["registry", "ludo", "city", "ads", "carrom", "nandana"]
 resolver = "2"
 
 [workspace.dependencies]
@@ -16,15 +16,18 @@ opt-level = 3
 incremental = false
 codegen-units = 1
 
-# level 2 makes the city program smaller than it was, so an update fits the space it already has on mainnet
-[profile.release.package.smaran_city]
-opt-level = 2
 
 # carrom checks every input itself; its physics runs hundreds of steps per stroke and needs the compute
 [profile.release.package.carrom]
 overflow-checks = false
 opt-level = "s"
 
+
 # nandana only keeps small records: the smallest program costs the least rent
 [profile.release.package.nandana]
+opt-level = 2
+
+
+# level 2 makes the city program smaller than it was, so an update fits the space it already has on mainnet
+[profile.release.package.smaran_city]
 opt-level = 2
