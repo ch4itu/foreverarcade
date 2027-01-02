@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script data-source="boards">globalThis.FA_BOARDS = {"ludo":"3BG9HFhBiqcvdif389SdMDqDGj2UHMfK7zn5oJFGjWS5","carroms":"5oo3Hh4jE3qSjgU2h4QqD4jCkBkP29RpQTCL9sYU5Ym4"};</script>
+<script data-source="network">(() => { const c = {"network":"mainnet","genesis":"5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d","baseUrl":"https://solana-rpc.publicnode.com","erUrl":"https://as.magicblock.app","registryProgram":"BUzg2V6CU5hahWMYa4jLG6EzfvUFTB6bCyzqKpCA6tQo","erValidator":"MAS1Dt9qreoRMQ14YQuhg8UTZMMzDdKhmkZMECCzk57","erFeeVault":"5SRuhQybZ3FqmymaxoipqnieGZ5bNnrQqYwUZSRoCCZQ","ludoProgram":"Hz2AbjooXQVyNocazcFXsMjF95mwbSX1pQY9MzkNJ2GP","vrfQueue":"5hBR571xnXppuCPveTrctfTU7tJLSN94nq7kv7FRK5Tc","playProgram":"21NRiKfP6qxSvDs99ftaC1JuqQT7UNpcDrKWk5mtdofk","playPublic":true,"cityProgram":"5xJ3mHMNcK65Hc2kikbqAdMzdmwZRRWnngYu3gFJCith","smaranWorldUrl":"../smaranworld/","adsProgram":"BTeWg6NH4f3z14i1z7XupNdLYJw5CibGJjxN5ZQ5Ph7o","carromProgram":"63DVBmYrZFqEdHpznVDfygvTU5VY85hSNg6sNR7XFZfZ","nandanaProgram":"Aa9YqkNGMoqfYzPcs5Vvc1GJkXAkNe7KsUCWW3KA9zRw","siteOwner":"4nPz8KHveaqz3msa7UuKQMSXSV1dEtHmx4GGtiaM9VPN","baseBackups":["https://solana-mainnet.gateway.tatum.io","https://solana.api.pocket.network"],"defaults":{"baseUrl":"https://solana-rpc.publicnode.com","erUrl":"https://as.magicblock.app"}}; try { const o = JSON.parse(localStorage.getItem('smaran.network') || 'null'); if (o && o.genesis === c.genesis) { if (o.baseUrl) c.baseUrl = o.baseUrl; if (o.erUrl) c.erUrl = o.erUrl; c.customNetwork = !!(o.baseUrl || o.erUrl); } } catch (e) {} globalThis.SMARAN_CONFIG = Object.freeze(c); ((c) => {
+const clean = (u) => String(u || '').replace(/\/+$/, ''), first = clean(c.baseUrl), all = [first, ...(c.baseBackups || []).map(clean)];
+if (c.customNetwork || all.length < 2 || typeof fetch !== 'function') return;
+const real = globalThis.fetch.bind(globalThis), rest = new Map();
+const busy = (t) => t.includes('"error"') && /rate.?limit|too many|quota|capacity|forbidden|not allowed|unavailable|-32029|-32052/i.test(t.slice(0, 600));
+globalThis.fetch = async (input, init) => {
+if (typeof input !== 'string' && !(input instanceof URL)) return real(input, init);
+if (clean(input) !== first || !init || typeof init.body !== 'string') return real(input, init);
+const now = Date.now(), order = [...all].sort((a, b) => ((rest.get(a) || 0) > now) - ((rest.get(b) || 0) > now));
+let last, failed;
+for (const url of order) {
+const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 9000), outer = init.signal;
+const pass = () => stop.abort();
+if (outer) { if (outer.aborted) { clearTimeout(timer); return real(input, init); } outer.addEventListener('abort', pass, { once: true }); }
+try {
+const res = await real(url, { ...init, signal: stop.signal }), text = await res.text();
+const again = new Response(text, { status: res.status, statusText: res.statusText, headers: { 'content-type': 'application/json' } });
+if (res.ok && !busy(text)) { rest.delete(url); return again; }
+last = again;
+} catch (e) {
+if (outer && outer.aborted) throw e;
+failed = e;
+} finally { clearTimeout(timer); if (outer) outer.removeEventListener('abort', pass); }
+rest.set(url, Date.now() + 30000);
+}
+if (last) return last;
+throw failed;
+};
+})(c); })();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leaderboard · Forever Arcade</title>
+<meta name="description" content="Everyone who has won online at Forever Arcade, in one list.">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4ecdd; color: #2a2420; font: 17px/1.5 ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 16px 48px; }
+  h1 { font-size: clamp(36px, 11vw, 52px); line-height: 1.05; margin: 8px 0 4px; }
+  .note { color: #6b6052; margin: 4px 0 14px; font-size: 16px; }
+  .tabs { display: flex; gap: 8px; margin: 0 0 14px; }
+  .tabs button { flex: 1; min-height: 46px; font: inherit; font-weight: 800; color: #2a2420; background: #fffaf1; border: 2.5px solid #2a2420; border-radius: 999px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: #2a2420; color: #fffaf1; }
+  ol { list-style: none; margin: 0; padding: 0; background: #fffaf1; border: 2.5px solid #2a2420; border-radius: 20px; box-shadow: 0 5px 0 #2a2420; overflow: hidden; }
+  li + li { border-top: 2px solid #ebdfc8; }
+  li a { display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: inherit; text-decoration: none; min-height: 64px; }
+  .n { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: 900; background: #ebdfc8; }
+  li:nth-child(1) .n { background: #e0a23a; } li:nth-child(2) .n { background: #44709f; color: #fffaf1; } li:nth-child(3) .n { background: #c8553d; color: #fffaf1; }
+  .p { flex: 1; min-width: 0; } .p b { display: block; font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .p span { display: block; color: #6b6052; font-size: 14px; }
+  .s { flex: none; text-align: right; } .s b { font-size: 24px; line-height: 1; } .s span { display: block; font-size: 13px; color: #6b6052; }
+  .none { padding: 22px 16px; margin: 0; }
+  .play { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; } .play a { flex: 1; text-align: center; font-weight: 800; text-decoration: none; color: #2a2420; background: #e0a23a; border: 2.5px solid #2a2420; border-radius: 999px; padding: 11px 16px; box-shadow: 0 3px 0 #2a2420; white-space: nowrap; }
+</style>
+<style data-source="site-menu">
+.fa-bar{position:sticky;top:0;z-index:50;background:#f4ecdd;border-bottom:2px solid #ebdfc8;padding:6px max(14px,env(safe-area-inset-left)) 0;margin:0 0 12px;font:700 15px/1.2 ui-rounded,'SF Pro Rounded',system-ui,-apple-system,'Segoe UI',sans-serif;color:#2a2420}
+.fa-bar .fa-in{max-width:720px;margin:0 auto}
+.fa-bar a{color:#2a2420;text-decoration:none}
+.fa-bar .fa-brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.02em;font-size:15px}
+.fa-bar .fa-brand svg{width:32px;height:32px}
+.fa-bar nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0;-webkit-overflow-scrolling:touch}
+.fa-bar nav::-webkit-scrollbar{display:none}
+.fa-bar nav a{flex:none;font-size:14px;padding:6px 12px;border-radius:999px;background:#ebdfc8;min-height:34px;display:inline-flex;align-items:center}
+.fa-bar nav a.on{background:#2a2420;color:#f4ecdd}
+</style>
+<meta property="og:title" content="Leaderboard · Forever Arcade"><meta property="og:image" content="https://foreverarcade.ar.io/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Leaderboard · Forever Arcade"><meta name="twitter:image" content="https://foreverarcade.ar.io/share.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect width='120' height='120' rx='27' fill='%232a2420'/><g transform='translate(60 60) scale(.92) translate(-59 -60)'><path d='M30.0 112.0C42.6 104.6 42.6 45.4 30.0 38.0C17.3 45.4 17.3 104.6 30.0 112.0Z' fill='%237fb06f'/><path d='M88.0 112.0C100.6 101.6 100.6 18.4 88.0 8.0C75.3 18.4 75.3 101.6 88.0 112.0Z' fill='%237fb06f'/><path d='M24.0 95.0C31.0 103.5 87.0 103.5 94.0 95.0C87.0 86.4 31.0 86.4 24.0 95.0Z' fill='%23c8553d'/><path d='M24.0 77.5C31.0 86.0 87.0 86.0 94.0 77.5C87.0 68.9 31.0 68.9 24.0 77.5Z' fill='%23e0a23a'/><path d='M24.0 60.0C31.0 68.5 87.0 68.5 94.0 60.0C87.0 51.4 31.0 51.4 24.0 60.0Z' fill='%23fffaf1'/></g></svg>">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAETElEQVR4XsWX3U/bVhjGn2M7MXacDyAhH3w0HZ8NG6XTUNk3UrnZpGkX09aL3XVXk3axP2X/wC623VWTdo9UdVVVqeqk0lFRhIBupICThu84BCe2z3QcEhKwaZZm2k86UhS/532e8772sQ9BHUNDQ6LHMr4nHN4HxVUQDNRfbxmKNAj+pBYelDnhh9XVVb2ai1R/pC73f0g5/kdCMNyyUBNQihVimd88++vFfRZuGxgbvPQeAe4TQrgmcrw2lFLLAv1oeS39gItGoz6O4Od2i8udMqIjEUezTIsn5Cdbu1ORvgTI4Gsv6wyTn7+JqZvXQLhal89ABpk2uzzTbvEOv4jEeAxSUEJ02LkKDA6YZj2fbreByGCYldlOGx3tcU9PmAGCZLsNBBPBWspQ7+nvs1BgjLVAbLeBetFQnZlzdwEg/iePnb9brml5JQ88ssd1ja80oIR9EDoE1wROSCGp4e8Oxb3IFxpgwh/cuo6pr641bYD38uAFviHe6/O2VoHLUwPw9/jRN5G4sJf1yGdWz5CDjRWp58IKDEz21mL7JxOuq2hIKJxP6fRfFffmEqCzv7MWGE6GMXZlDKnUFcRjMUczW6qKje1NcISDRa1aDO9pbEk9rgb8EQV+yY93BqYwnZxGh0cCvnPUdeS4XMTDvx/ij/VH4B2qUsW1BUq3j20U6FEiEHj3x8gNNofNxcmO6BrnekEUUNA13J6/DZ7jEQ/E8eiXefR09yARjztOUzMZ7B3tYfKLcaiHKkzLtONM47QdZ3E14JFOV80SbexvYGFpAUq5iHDQuae5AwMFj4zwjcbt1yxXjDjhaqDat5h5iHE9C5EauHlLgewNuCZjFHQLWmEJOhGwKEaR4QOwWqkAK1uXWcDHR88h03JF1PvKjRM+kYPP1OzwsFnAnG8Eulb7BGy+BeViGbu8D78qE4iYmj3Wfl9B2EcRCToXbvvAhLpnYnh2FDseP3K8ApNwKB4e//sWGLpRuYEIh4wQsMdv9x7DKLn3s8on74bsd0iV41YqoO0U7Pl82UTf2ja4Qx3f9oVwSfKiy+tcgZ2SgXSxBLKwBW8igI3BMLRjA+WjkxY64HoT5nMalG0N1++uwls6eYyCp69ZJ7q9gj2g5u0x9FTF3LjzrllFoBTLhGD0XEIKpAslkNkRRF/sw7Ocw/FuAZGqiAO7JQMvSwZ4nwhMxJHtD2HtqepolsG0WQWeAA4GAGwuZtD1aQr5Thl37q1id32vlowDRVys7BWqXoZ1esaB6Bfx2ddv29+F2eWXrgaYNkeJbcCR9OMNexPZVw+ws77bEMMEN3XDHvXiDD2vY2sxg3wuj+xKzr0CBE9IKpmMgcc8CByb1ftWDAcZDVqu8mw3i9wlIRgNQF3KOk+hyBYtctX+dk69MXCDEjLX7tORG5WjGWaX19bv2lvbs+fpO8SyZtjBsdkVtkrlcGrNMHGWo+Hc9H8cz/8B/2puD0g6JbIAAAAASUVORK5CYII=">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<div class="fa-bar"><div class="fa-in"><a class="fa-brand" href="../" aria-label="Forever Arcade, all apps"><svg aria-hidden="true" viewBox="0 0 120 120"><rect x="7" y="8" width="112" height="112" rx="26" fill="#2a2420"/><rect x="4" y="4.6" width="112" height="112" rx="26" fill="#2a2420"/><rect x="3.5" y="3.5" width="108" height="108" rx="24" fill="#fffaf1" stroke="#2a2420" stroke-width="5"/><g transform="translate(57.5 57.5) scale(0.9) translate(-56 -57)"><path d="M31.0 103.0C40.0 96.1 40.0 40.9 31.0 34.0C21.9 40.9 21.9 96.1 31.0 103.0Z" fill="#5f8f55" stroke="#2a2420" stroke-width="3.4" stroke-linejoin="round"/><path d="M81.0 103.0C90.0 93.8 90.0 20.2 81.0 11.0C71.9 20.2 71.9 93.8 81.0 103.0Z" fill="#5f8f55" stroke="#2a2420" stroke-width="3.4" stroke-linejoin="round"/><path d="M27.5 88.7C33.2 94.4 78.8 94.4 84.5 88.7C78.8 83.0 33.2 83.0 27.5 88.7Z" fill="#c8553d" stroke="#2a2420" stroke-width="3.4" stroke-linejoin="round"/><path d="M27.5 74.9C33.2 80.6 78.8 80.6 84.5 74.9C78.8 69.2 33.2 69.2 27.5 74.9Z" fill="#e0a23a" stroke="#2a2420" stroke-width="3.4" stroke-linejoin="round"/><path d="M27.5 61.1C33.2 66.8 78.8 66.8 84.5 61.1C78.8 55.4 33.2 55.4 27.5 61.1Z" fill="#44709f" stroke="#2a2420" stroke-width="3.4" stroke-linejoin="round"/></g></svg>FOREVER ARCADE</a>
+<nav aria-label="Forever Arcade"><a href="../#play">Play</a><a href="../leaderboard/" class="on">Leaderboard</a><a href="../whitepaper/">Paper</a><a href="../svarga/">Svarga</a><a href="../blog/">Blog</a><a href="../status/">Fuel</a><a href="../user/">My profile</a><a href="../privacy/">Privacy</a></nav></div></div>
+<main>
+  <h1>Leaderboard</h1>
+  <p class="note">Each online win is 30 points, in any game. Tap a name to see that player.</p>
+  <div class="tabs" role="tablist" id="tabs"><button type="button" role="tab" data-t="all" aria-selected="true">All games</button><button type="button" role="tab" data-t="ludo" aria-selected="false">Ludo</button><button type="button" role="tab" data-t="carroms" aria-selected="false">Carroms</button></div>
+  <ol id="list" aria-live="polite"><li class="none">Reading the games…</li></ol>
+  <p class="play"><a href="../ludo-freeflow/">Play Ludo</a><a href="../carrom/">Play Carroms</a></p>
+</main>
+<script>
+(() => {
+  'use strict';
+  // the two games' own leaderboards, kept by their programs: nothing here is a page's word
+  const CFG = globalThis.SMARAN_CONFIG || {}, B = globalThis.FA_BOARDS || { ludo: 'HuMrtVFwX3Zcs6koon59vbjDmC41Lzvo1nsXjDtA3T2B', carroms: 'BEP3bB7LxzxYa6EjjpnZVmqXvzH7vdNxuZWvyo9mTTM1' }, WIN = 30;
+  const er = CFG.erUrl || 'https://devnet-as.magicblock.app', base = CFG.baseUrl || 'https://api.devnet.solana.com', dec = new TextDecoder(), $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+  async function read(url) {
+    const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getMultipleAccounts', params: [[B.ludo, B.carroms], { encoding: 'base64', commitment: 'confirmed' }] }) });
+    const j = await r.json(); if (!j.result) throw new Error('no answer');
+    return j.result.value.map((a) => a && Uint8Array.from(atob(a.data[0]), (c) => c.charCodeAt(0)));
+  }
+  function rows(d, magic) {
+    if (!d || dec.decode(d.subarray(0, 8)) !== magic) return null;
+    const v = new DataView(d.buffer), out = [];
+    for (let r = 0, n = v.getUint16(8, true); r < n && 16 + r * 56 + 56 <= d.length; r++) { const o = 16 + r * 56; out.push({ key: d.subarray(o, o + 32).join(), name: dec.decode(d.subarray(o + 33, o + 33 + Math.min(15, d[o + 32]))), wins: v.getUint16(o + 48, true), games: v.getUint16(o + 50, true) }); }
+    return out;
+  }
+  let boards = null, tab = 'all', failed = false;
+  const word = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
+  function draw() {
+    for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.t === tab);
+    if (!boards) { $('list').innerHTML = `<li class="none">${failed ? 'The games could not be read just now. This page tries again by itself.' : 'Reading the games…'}</li>`; return; }
+    const by = new Map();
+    for (const g of ['ludo', 'carroms']) if (tab === 'all' || tab === g) for (const r of boards[g] || []) { const p = by.get(r.key) || { name: r.name, ludo: 0, carroms: 0, wins: 0, games: 0 }; if (r.name) p.name = r.name; p[g] = r.wins; p.wins += r.wins; p.games += r.games; by.set(r.key, p); }
+    const list = [...by.values()].sort((a, b) => b.wins - a.wins || a.games - b.games || (a.name < b.name ? -1 : 1)).slice(0, 100);
+    $('list').innerHTML = list.length ? list.map((p, i) => `<li><a href="../user/?name=${encodeURIComponent(p.name)}"><span class="n">${i + 1}</span><span class="p"><b>${esc(p.name || 'A player')}</b><span>${tab === 'all' ? `Ludo ${word(p.ludo, 'win')}, Carroms ${word(p.carroms, 'win')}` : `${word(p.wins, 'win')} in ${word(p.games, 'game')}`}</span></span><span class="s"><b>${p.wins * WIN}</b><span>points</span></span></a></li>`).join('')
+      : '<li class="none">Nobody has won here yet. The first name could be yours.</li>';
+  }
+  $('tabs').onclick = (e) => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; draw(); } };
+  async function load() {
+    try { const a = await read(er), now = { ludo: rows(a[0], 'LFBOARD1'), carroms: rows(a[1], 'CRBOARD1') }; if (!now.ludo && !now.carroms) throw new Error('empty'); boards = now; }
+    catch (e) { try { const a = await read(base), now = { ludo: rows(a[0], 'LFBOARD1'), carroms: rows(a[1], 'CRBOARD1') }; if (!now.ludo && !now.carroms) throw e; boards = now; } catch (x) { failed = true; } }
+    draw();
+  }
+  load(); setInterval(() => { if (!document.hidden) load(); }, 30000);
+})();
+</script>
+</body>
+</html>

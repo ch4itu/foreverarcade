@@ -221,7 +221,7 @@ code, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-si
 </head>
 <body>
 <div class="fa-bar"><div class="fa-in"><a class="fa-brand" href="../" aria-label="Forever Arcade, all apps"><svg aria-hidden="true" viewBox="0 0 120 120"><rect x="7" y="8" width="112" height="112" rx="26" fill="#2a2420"/><rect x="4" y="4.6" width="112" height="112" rx="26" fill="#2a2420"/><rect x="3.5" y="3.5" width="108" height="108" rx="24" fill="#fffaf1" stroke="#2a2420" stroke-width="5"/><g transform="translate(57.5 57.5) scale(0.9) translate(-56 -57)"><path d="M31.0 103.0C40.0 96.1 40.0 40.9 31.0 34.0C21.9 40.9 21.9 96.1 31.0 103.0Z" fill="#5f8f55" stroke="#2a2420" stroke-width="3.4" stroke-linejoin="round"/><path d="M81.0 103.0C90.0 93.8 90.0 20.2 81.0 11.0C71.9 20.2 71.9 93.8 81.0 103.0Z" fill="#5f8f55" stroke="#2a2420" stroke-width="3.4" stroke-linejoin="round"/><path d="M27.5 88.7C33.2 94.4 78.8 94.4 84.5 88.7C78.8 83.0 33.2 83.0 27.5 88.7Z" fill="#c8553d" stroke="#2a2420" stroke-width="3.4" stroke-linejoin="round"/><path d="M27.5 74.9C33.2 80.6 78.8 80.6 84.5 74.9C78.8 69.2 33.2 69.2 27.5 74.9Z" fill="#e0a23a" stroke="#2a2420" stroke-width="3.4" stroke-linejoin="round"/><path d="M27.5 61.1C33.2 66.8 78.8 66.8 84.5 61.1C78.8 55.4 33.2 55.4 27.5 61.1Z" fill="#44709f" stroke="#2a2420" stroke-width="3.4" stroke-linejoin="round"/></g></svg>FOREVER ARCADE</a>
-<nav aria-label="Forever Arcade"><a href="../#play">Play</a><a href="../whitepaper/">Paper</a><a href="../svarga/">Svarga</a><a href="../blog/">Blog</a><a href="../status/">Fuel</a><a href="../user/" class="on">My profile</a><a href="../privacy/">Privacy</a></nav></div></div>
+<nav aria-label="Forever Arcade"><a href="../#play">Play</a><a href="../leaderboard/">Leaderboard</a><a href="../whitepaper/">Paper</a><a href="../svarga/">Svarga</a><a href="../blog/">Blog</a><a href="../status/">Fuel</a><a href="../user/" class="on">My profile</a><a href="../privacy/">Privacy</a></nav></div></div>
 <main>
   <div class="top"><a id="home" href="../">All apps</a><span class="topBtns"><button id="meBtn" class="px-btn" type="button" hidden>This is me</button><button id="share" class="px-btn" type="button" hidden>Share</button></span></div>
   <section class="hero"><div class="avatar" id="avatar" aria-hidden="true">?</div><div class="who"><h1 id="title">Player</h1><p class="since" id="since">A Smaran player. Everything on this page is theirs, kept on the chain.</p><div class="chips" id="chips"></div></div></section>
@@ -231,6 +231,7 @@ code, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-si
     <section class="px-panel card"><h2>Relics</h2><div id="relics" class="relics"></div></section>
     <section class="places" aria-label="Places that are theirs"><a class="place p-village locked" id="villageCard" href="../smaranworld/"><span class="ptag">SmaranWorld</span><b id="villageName">Village</b><span id="villageNote">Comes with their first relic.</span></a><a class="place p-home locked" id="homeCard" href="../svarga/"><span class="ptag">Svarga</span><b id="homeName">Home</b><span id="homeNote">Comes with their first relic.</span></a></section>
     <section class="px-panel card"><h2>Ludo Freeflow</h2><div id="ludo" class="stats"></div></section>
+    <section class="px-panel card" id="carromsCard" hidden><h2>Carroms</h2><div id="carroms" class="stats"></div></section>
     <section class="px-panel card" hidden><h2>Market Ludo</h2><div id="market" class="stats"></div></section>
     <p class="note">Account <code id="key"></code>. Read just now from Solana and MagicBlock's rollup, with no server in between.</p>
   </div>
@@ -5147,6 +5148,25 @@ globalThis.Smaran = (() => {
       } catch (e) { $('market').innerHTML = '<p class="note bad">Market Ludo could not be read just now.</p>'; }
     }
 
+    // Carroms: the player's row on its leaderboard
+    let carromsWins = 0;
+    if (CFG.carromProgram) {
+      $('carromsCard').hidden = false;
+      try {
+        const [a] = await readMany([pda([enc('cr-table'), Uint8Array.of(255)], CFG.carromProgram)]);
+        let row = null;
+        if (a && new TextDecoder().decode(a.data.slice(0, 8)) === 'CRBOARD1') {
+          const d = a.data, v = new DataView(d.buffer, d.byteOffset, d.byteLength), n = v.getUint16(8, true);
+          for (let r = 0; r < n; r++) {
+            const o = 16 + r * 56;
+            if (new W.PublicKey(d.slice(o, o + 32)).toBase58() === who.publicKey) row = { wins: v.getUint16(o + 48, true), games: v.getUint16(o + 50, true), coins: v.getUint16(o + 52, true), queens: v.getUint16(o + 54, true) };
+          }
+        }
+        if (row) carromsWins = row.wins;
+        $('carroms').innerHTML = row ? stat(row.wins, 'wins') + stat(row.games, 'games') + stat(row.coins, 'coins') + stat(row.queens, 'queens') : `<p class="note">${esc(who.name)} has not played an online game yet.</p>`;
+      } catch (e) { $('carroms').innerHTML = '<p class="note bad">Carroms could not be read just now.</p>'; }
+    }
+
     // Ludo Freeflow: the player's row on the leaderboard
     if (CFG.ludoProgram) {
       try {
@@ -5164,7 +5184,7 @@ globalThis.Smaran = (() => {
         // points: one balance for Svarga and the games, worked out from what is on chain (programs/city, SetPassport)
         if (CFG.cityProgram) {
           const kb = new W.PublicKey(who.publicKey).toBytes(), [c] = await readMany([pda([enc('svarga-avatars'), Uint8Array.of(kb[0] % 4)], CFG.cityProgram)]).catch(() => []);
-          let pts = 30 * (row ? row.wins : 0), pass = false;
+          let pts = 30 * ((row ? row.wins : 0) + carromsWins), pass = false;
           if (c && new TextDecoder().decode(c.data.slice(0, 8)) === 'SVAVATR1') {
             const t = c.data, v = new DataView(t.buffer, t.byteOffset, t.byteLength);
             for (let o = 32; o + 48 <= t.length; o += 48) {
@@ -5175,7 +5195,8 @@ globalThis.Smaran = (() => {
           }
           if (pass || pts) { chips.unshift([pts + 25 + ' points', 'g']); showChips(); }
         }
-        if (row && row.wins) { chips.unshift([row.wins + (row.wins === 1 ? ' win' : ' wins'), '']); showChips(); }
+        const wins = (row ? row.wins : 0) + carromsWins;
+        if (wins) { chips.unshift([wins + (wins === 1 ? ' win' : ' wins'), '']); showChips(); }
       } catch (e) { $('ludo').innerHTML = '<p class="note bad">Ludo Freeflow could not be read just now.</p>'; }
     }
     $('msg').textContent = ''; $('out').hidden = false;
