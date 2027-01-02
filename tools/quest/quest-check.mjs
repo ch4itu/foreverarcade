@@ -3,6 +3,13 @@
 //   GET /quest/done/enter?user=WALLET     true once the player linked to this wallet has a passport in Svarga
 //   GET /quest/done/courier?user=WALLET   true once that player has delivered 3 parcels
 //   GET /quest/done/ludo?user=WALLET      true once that player has won an online game of Ludo Freeflow after linking
+//   GET /quest/done/places?user=WALLET    true once that player has seen 5 places in Svarga
+//   GET /quest/done/companion?user=WALLET true once that player has a flying companion
+//   GET /quest/done/naraka?user=WALLET    true once that player has come to the second floor of Naraka
+//   GET /quest/done/word?user=WALLET      true when that player has carried a word between two residents this week (weeks begin on Friday, as MagicQuests' do)
+//   GET /quest/done/world?user=WALLET     true once that player has walked in SmaranWorld
+//   GET /quest/done/garden?user=WALLET    true once that player has harvested in Nandana
+//   GET /quest/done/carroms?user=WALLET   true once that player has won an online game of Carroms
 //   GET /quest/link?wallet=&player=&at=&sig=   links a wallet to a player, signed by the player's own key
 //   GET /quest/health
 // It can also tell the owner on Telegram that somebody waits at a Ludo table: TG_FILE holds the bot's token and the chat's number.
@@ -15,6 +22,9 @@ const PORT = Number(env("PORT", "8796")), ER = env("ER", "https://as.magicblock.
 const AVATARS = ["Hk7N2fWTXququzsUGfT3gK1YTGozbndpxoEjijpAgE4", "ARGC6j6HKsj1HEnZ2F6CS2RZTLXdgT4NDcc11xFbV6pX", "7PH1PZVD6eTwNjWLWo7Vsa9abJ57XCQFb5zhq9sXhvFh", "3KTuCsqhT7c3nDQk4eKW1jjnDcbJpD5M1DuuYyW6yNiB"];
 const TABLES = ["CifpiQgSnquDowG4UCqReqb8pcT3PEuE1h6ZaJFrdzko", "Ep8s2EYTD3fNc2rnpN5UByfxonpmPxTQmnZBYGkFGACT", "3GKp8ZHPsHJEvGgw8kULoXmgDXig327c3pBW3np2bBDn", "CDTUXze1HSwLj62xJevdnazSmeEH9esZnRa53FGt3Y2d", "BbbVYo9QCsscXdzEZpdY5zvDedveeVMZynvU5Y5vGGcC", "G8kLT4bpvKdapqdggzUBjQxqQAAgxM1PHAimj1qc5P4K", "4rYD9eMYy7VqmKCzgJ38EA2xGZutj7E7wVZ3BftBPe8S", "6NFbeumoVHBJdYpTEBNst4iEKkWFtWMsi8sugnwdmbn1"];
 const BOARD = "3BG9HFhBiqcvdif389SdMDqDGj2UHMfK7zn5oJFGjWS5";
+const CARROMS = "7zmZUh8eWWZeibA1q8ApnfGhkpyM2r3MMDySA3BXTaYr", ROOM = "An4wgyjLRptf5GBtw1AAesyupvDRPwyYkLhC7o1W8hQL";
+const GARDENS = ["AVUPKhkS2ppab6qJD1wExqyHiTPsshVkYuaFS6PWF4fu", "Gv6NxvufPicer3h3rMyVnMLe9cT2gnLsMmBJaFZEAH23", "8xfKxm526tp89YHTzFVdsJJNMRvwjKVKE2Gvu1SCzaBW", "HTxCbhQ86m4Zf51HW2tb5bVUAtDKfN25ZPW2c4ctvgRg", "Err1BM7pG9sbdL4Hr1xuF1eFZ2nCAtNi5q6Xt4b6PLxL", "PZMHWYx7c5sczxwqAtnBXuFEKqhZxZ8ZvGE2skdunah", "QfgeXzxCuaRNZ6dJHtdtq5Yxa1VTEobAQw16JvYxPFZ", "CCRCSC3bNwakAMqmz1RPtRY4ACuAkrAtNTHkmG7JKeRS", "71AWPspm6Z2Ndpf5hrLRV2CY75DWmg3W3RaqEdCUZzQz", "GwVikpmuuNq4afZu2vMqkyksUwZEuvVKUSXgAhtmcEMk", "G1S2H6VdfhA4sBt52cuzST5PvwHtW9zFVAqQnUWYUnsh", "B24YNV8M7f2MBNUGA1LWiEzjyzxFLYDZh3MDoxdToHEK", "9EUAnPLb6TTBC5inrcMkbkAEoKzMK5VnXdAG78gcHBPP", "FwiCHrYgMdEoA1ibhCKtidPzBr59zxCXvNwta3bA9jf", "GGAzFUMExe3nc1hifk7JNAdYUs7tctUX1HYiB4j6zuin"];
+const NARAKA = 29, PLACES = 5, WORDS_FROM = 20816; // the bit of Naraka in the passport; 29 December 2026 in days since 1970
 
 // ---- addresses as text
 const A58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
@@ -53,17 +63,43 @@ function accounts(keys) {
 async function passport(key) {
   const n = key[0] % 4, [b] = await accounts([AVATARS[n]]);
   if (!b || b.length !== 10208 || b.toString("latin1", 0, 8) !== "SVAVATR1" || b[8] !== n) throw new Error("the passports cannot be read");
-  for (let o = 32; o + 48 <= b.length; o += 48) if (b.subarray(o, o + 32).equals(key)) return { parcels: b.readUInt16LE(o + 41) };
+  for (let o = 32; o + 48 <= b.length; o += 48) if (b.subarray(o, o + 32).equals(key)) return { parcels: b.readUInt16LE(o + 41), places: b.readUInt32LE(o + 37), companions: b[o + 43], word: b.readUInt16LE(o + 46) };
   return null;
 }
-/** Online wins on Ludo Freeflow's leaderboard. */
-async function wins(key) {
-  const [b] = await accounts([BOARD]);
-  if (!b || b.toString("latin1", 0, 8) !== "LFBOARD1") throw new Error("the leaderboard cannot be read");
+/** Online wins on a leaderboard. Ludo Freeflow's and Carroms' are made alike. */
+async function wins(key, board = BOARD, mark = "LFBOARD1") {
+  const [b] = await accounts([board]);
+  if (!b || b.toString("latin1", 0, 8) !== mark) throw new Error("the leaderboard cannot be read");
   const rows = Math.min(b.readUInt16LE(8), Math.floor((b.length - 16) / 56));
   for (let r = 0, o = 16; r < rows; r++, o += 56) if (b.subarray(o, o + 32).equals(key)) return b.readUInt16LE(o + 48);
   return 0;
 }
+
+/** Has this player harvested in one of the gardens? */
+async function harvested(key) {
+  const all = (await accounts(GARDENS)).filter((b) => b && b.length === 10212 && b.toString("latin1", 0, 8) === "NANDANA1");
+  if (!all.length) throw new Error("there is no garden yet");
+  return all.some((b) => { for (let o = 3172; o + 88 <= b.length; o += 88) if (b.subarray(o, o + 32).equals(key)) return b[o + 33] > 0; return false; });
+}
+/** The newest Friday 08:00 UTC, in days since 1970: MagicQuests pays then, and a new week begins. */
+const friday = (now) => { const d = Math.floor(now / 86400000 - 1 / 3); return d - ((d - 1) % 7); }; // 2 January 1970 was a Friday
+
+// ---- who has walked in SmaranWorld: its room knows only who is there now, so I look now and then and remember
+const WALKED = FILE + ".walked", walked = new Set(fs.existsSync(WALKED) ? fs.readFileSync(WALKED, "utf8").split("\n").filter((x) => un58(x)) : []);
+async function walkers() {
+  const [b] = await accounts([ROOM]);
+  if (!b || b.length !== 4112) throw new Error("SmaranWorld cannot be read");
+  for (let o = 16; o < 16 + 42 * 96; o += 96) {
+    const k = b.subarray(o, o + 32);
+    if (k.every((x) => x === 0)) continue;
+    const a = b58(k);
+    if (walked.has(a) || walked.size >= 50000) continue;
+    fs.appendFileSync(WALKED, a + "\n");
+    walked.add(a);
+  }
+}
+let looking = false;
+setInterval(async () => { if (looking) return; looking = true; try { await walkers(); } catch (e) { console.error("SmaranWorld:", e.name); } finally { looking = false; } }, Number(env("WALK_EVERY", "20000")));
 
 // ---- links: one wallet, one player, for good
 const byWallet = new Map(), byPlayer = new Map();
@@ -98,6 +134,13 @@ async function link(q) {
 const DONE = {
   enter: async (x) => !!(await passport(un58(x.player))),
   courier: async (x) => ((await passport(un58(x.player)))?.parcels ?? 0) >= PARCELS,
+  places: async (x) => { let n = (await passport(un58(x.player)))?.places ?? 0, c = 0; for (; n; n &= n - 1) c++; return c >= PLACES; },
+  companion: async (x) => ((await passport(un58(x.player)))?.companions ?? 0) > 0,
+  naraka: async (x) => (((await passport(un58(x.player)))?.places ?? 0) >>> NARAKA & 1) === 1,
+  word: async (x) => { const d = (await passport(un58(x.player)))?.word ?? 0; return d > 0 && d - 1 + WORDS_FROM >= friday(Date.now()); },
+  world: async (x) => { if (!walked.has(x.player)) await walkers(); return walked.has(x.player); },
+  garden: async (x) => harvested(un58(x.player)),
+  carroms: async (x) => (await wins(un58(x.player), CARROMS, "CRBOARD1")) > 0,
   ludo: async (x) => (await wins(un58(x.player))) > x.wins,
 };
 
