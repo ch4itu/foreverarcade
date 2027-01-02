@@ -10,6 +10,8 @@ pub const NET_ADMIN: [u8; 32] = [199, 211, 163, 203, 11, 90, 238, 122, 37, 237, 
 pub const NET_REGISTRY: [u8; 32] = [155, 192, 195, 19, 83, 34, 195, 202, 144, 79, 254, 67, 75, 247, 10, 251, 19, 25, 101, 3, 187, 88, 94, 147, 124, 131, 214, 54, 199, 59, 158, 136];
 // LUDO: Hz2AbjooXQVyNocazcFXsMjF95mwbSX1pQY9MzkNJ2GP (Ludo Freeflow program)
 pub const NET_LUDO: [u8; 32] = [252, 86, 106, 46, 138, 40, 165, 144, 212, 175, 111, 183, 190, 156, 206, 33, 2, 188, 153, 49, 245, 119, 51, 128, 127, 143, 89, 174, 9, 238, 153, 184];
+// CARROM: 63DVBmYrZFqEdHpznVDfygvTU5VY85hSNg6sNR7XFZfZ (Carroms program)
+pub const NET_CARROM: [u8; 32] = [74, 219, 182, 211, 206, 239, 150, 116, 214, 88, 60, 235, 88, 108, 237, 137, 5, 9, 169, 68, 241, 177, 244, 195, 134, 48, 163, 83, 196, 41, 159, 140];
 // PLAY: 21NRiKfP6qxSvDs99ftaC1JuqQT7UNpcDrKWk5mtdofk (relics and achievements program)
 pub const NET_PLAY: [u8; 32] = [14, 243, 233, 217, 17, 13, 75, 187, 76, 163, 19, 121, 219, 12, 99, 250, 42, 206, 155, 233, 183, 167, 201, 102, 103, 161, 233, 198, 113, 19, 230, 15];
 // STREAKS: none (Smaran Streaks program)
@@ -24,11 +26,11 @@ pub const NET_PROFILE: [u8; 32] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
 pub const NET_YANTRAM: [u8; 32] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 // YUGAM: none (Yugam's realm program (writes profile results))
 pub const NET_YUGAM: [u8; 32] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-// VEGAM: ZdK8Qu2z9eXBDYVbPnv7HDZgckroKqEGyMJ4TPXZL3u (Market Ludo program)
-pub const NET_VEGAM: [u8; 32] = [8, 91, 165, 5, 200, 178, 55, 251, 78, 167, 212, 227, 47, 61, 5, 163, 44, 61, 122, 77, 48, 27, 82, 70, 213, 188, 245, 61, 209, 182, 197, 244];
+// VEGAM: none (Market Ludo program)
+pub const NET_VEGAM: [u8; 32] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 // CITY: 5xJ3mHMNcK65Hc2kikbqAdMzdmwZRRWnngYu3gFJCith (SmaranWorld city program)
 pub const NET_CITY: [u8; 32] = [73, 152, 247, 209, 113, 39, 221, 217, 70, 246, 224, 254, 122, 187, 30, 249, 61, 15, 180, 40, 233, 37, 175, 191, 255, 186, 255, 77, 186, 202, 233, 194];
 // ADS: BTeWg6NH4f3z14i1z7XupNdLYJw5CibGJjxN5ZQ5Ph7o (ads program (billboards and banners))
 pub const NET_ADS: [u8; 32] = [155, 104, 98, 131, 217, 221, 54, 251, 187, 67, 101, 97, 44, 186, 117, 169, 203, 141, 26, 19, 183, 190, 5, 99, 94, 61, 190, 144, 110, 96, 113, 58];
-// ADS_AUTHORITY: none (the ads owner's Smaran account)
-pub const NET_ADS_AUTHORITY: [u8; 32] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+// ADS_AUTHORITY: 4nPz8KHveaqz3msa7UuKQMSXSV1dEtHmx4GGtiaM9VPN (the ads owner's Smaran account)
+pub const NET_ADS_AUTHORITY: [u8; 32] = [56, 52, 47, 179, 154, 155, 203, 155, 23, 22, 31, 201, 166, 142, 133, 154, 141, 142, 199, 221, 246, 108, 195, 247, 42, 71, 63, 190, 122, 249, 229, 225];

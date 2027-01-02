@@ -13,9 +13,13 @@
   "YUGAM": "none",
   "VEGAM": "none",
   "CITY": "5xJ3mHMNcK65Hc2kikbqAdMzdmwZRRWnngYu3gFJCith",
+  "CARROM": "63DVBmYrZFqEdHpznVDfygvTU5VY85hSNg6sNR7XFZfZ",
+  "NANDANA": "Aa9YqkNGMoqfYzPcs5Vvc1GJkXAkNe7KsUCWW3KA9zRw",
   "ADS": "BTeWg6NH4f3z14i1z7XupNdLYJw5CibGJjxN5ZQ5Ph7o",
-  "ADS_AUTHORITY": "none",
+  "ADS_AUTHORITY": "4nPz8KHveaqz3msa7UuKQMSXSV1dEtHmx4GGtiaM9VPN",
+  "ADMIN_PLAYER": "4nPz8KHveaqz3msa7UuKQMSXSV1dEtHmx4GGtiaM9VPN",
   "SAVE_FUND": "EfoJjjJvgTQcBzPu4PeR7ENaZoAUddLLAdfajeZ2J6VC",
   "baseUrl": "https://solana-rpc.publicnode.com",
+  "baseBackups": ["https://solana-mainnet.gateway.tatum.io", "https://solana.api.pocket.network"],
   "erUrl": "https://as.magicblock.app"
 }
